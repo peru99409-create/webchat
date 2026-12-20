@@ -31,12 +31,6 @@ input.blank.wide{width:100%;text-align:left;margin:6px 0 0}
 input.blank.correct{background:#d6f5df;border-color:#2a9d4b}
 input.blank.wrong{background:#fde2e2;border-color:#d64545}
 .hint{font-size:14px;color:#777;margin:4px 0}
-.slot{display:inline-block;min-width:6em;border-bottom:2px solid #7a5af8;padding:0 6px;color:#7a5af8}
-.slot.correct{background:#d6f5df;border-color:#2a9d4b;color:#222}
-.slot.wrong{background:#fde2e2;border-color:#d64545;color:#222}
-.chips{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
-.chip{text-align:center;font-size:18px}
-.chip:disabled{opacity:.35}
 .fb{margin:16px 0;font-size:16px;line-height:1.7;min-height:24px}
 .exp{font-size:14px;color:#555;background:#faf8f2;border-radius:8px;padding:8px 10px;margin-top:8px;line-height:1.6}
 .row{display:flex;gap:10px;margin-top:12px}
@@ -86,8 +80,7 @@ const Q = [
    opts:["spoken","being spoken","speaking to","spoken to"],ans:3,
    exp:"speak to → be spoken to。前置詞 to を落とさないように注意。"},
   {no:285,type:"order",jp:"事故は、しばしばちょっとした不注意によって起こる。",
-   text:"An accident {} a bit of carelessness.",words:["about","is","often","by","brought"],
-   hint:"語をタップして、正しい順に並べてください",
+   text:"An accident {} a bit of carelessness.",hint:"about / is / often / by / brought をすべて使って、順に入力",
    answers:["is often brought about by"],note:"整序",
    exp:"bring about「〜を引き起こす」→ be brought about by「〜によって引き起こされる」。"},
   {no:286,type:"fill",jp:"彼らは私の家族に私が戦争で死んだと伝えた。",
@@ -107,7 +100,7 @@ const Q = [
    exp:"「〜だったそうだ」は S+be said to have+過去分詞。make a fortune「一財産築く」。"}
 ];
 
-let order = [], i = 0, results = [], done = false, picked = [];
+let order = [], i = 0, results = [], done = false;
 const $ = id => document.getElementById(id);
 
 function shuffle(a){
@@ -133,7 +126,7 @@ function renderStart(){
   $("app").innerHTML = `
     <h1>受動態テスト 274〜290</h1>
     <p class="meta">全${Q.length}問をランダムな順に出題（1ターン）。<br>
-    選択肢のある問題は選択肢から（整序は語をタップして並べる）、空所補充は英語を打ち込んで回答します。</p>
+    選択問題は選択肢から、空所補充・整序は英語を打ち込んで回答します。</p>
     <div class="row"><button class="primary" onclick="start()">スタート</button></div>`;
 }
 
@@ -162,15 +155,8 @@ function renderQ(){
       html += `<button data-k="${k}" onclick="pick(this)">${"①②③④"[k]} ${esc(o)}</button>`;
     });
     html += `</div><div class="fb" id="fb"></div>`;
-  } else if (q.type === "order"){
-    picked = [];
-    html += `<div class="sent">${esc(q.text).replace("{}", '<span class="slot" id="slot"></span>')}</div>
-      <div class="hint">${esc(q.hint)}</div>
-      <div class="chips" id="chips">${q.words.map((w, k) => `<button class="chip" data-k="${k}" onclick="chip(this)">${esc(w)}</button>`).join("")}</div>
-      <div class="row"><button class="primary" id="sub" onclick="submitOrder()">回答する</button><button id="clr" onclick="clearOrder()">やり直す</button></div>
-      <div class="fb" id="fb"></div>`;
   } else {
-    const wide = false;
+    const wide = q.type === "order";
     let n = 0;
     const sent = esc(q.text).replace(/\{\}/g, () => {
       const w = wide ? "" : `style="width:${Math.max(4, q.answers[n].length + 2)}ch"`;
@@ -233,35 +219,6 @@ function submitFill(){
   $("sub").disabled = true;
   record(allOk, inputs.map(x => x.value.trim() || "（空欄）").join(" / "));
   showFb(allOk, q);
-}
-
-function updateSlot(){
-  const q = Q[order[i]];
-  $("slot").textContent = picked.map(k => q.words[k]).join(" ");
-}
-function chip(btn){
-  if (done) return;
-  picked.push(Number(btn.dataset.k));
-  btn.disabled = true;
-  updateSlot();
-}
-function clearOrder(){
-  if (done) return;
-  picked = [];
-  document.querySelectorAll("#chips .chip").forEach(b => b.disabled = false);
-  updateSlot();
-}
-function submitOrder(){
-  if (done || !picked.length) return;
-  done = true;
-  const q = Q[order[i]];
-  const user = picked.map(k => q.words[k]).join(" ");
-  const ok = norm(user) === norm(q.answers[0]);
-  document.querySelectorAll("#chips .chip").forEach(b => b.disabled = true);
-  $("slot").classList.add(ok ? "correct" : "wrong");
-  $("sub").disabled = true; $("clr").disabled = true;
-  record(ok, user);
-  showFb(ok, q);
 }
 
 function next(){ i++; renderQ(); }
