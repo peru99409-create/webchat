@@ -1,10 +1,9 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>古語単語テスト 181〜210</title>
+<title>古語単語テスト 181〜210 打ち込み</title>
 <style>
 body{font-family:system-ui,"Hiragino Sans","Yu Gothic",sans-serif;background:#f6f3ea;color:#222;margin:0;padding:16px;display:flex;justify-content:center}
 .card{background:#fff;max-width:560px;width:100%;border-radius:14px;padding:24px;box-shadow:0 2px 12px rgba(0,0,0,.08);box-sizing:border-box}
@@ -77,21 +76,21 @@ function shuffle(a){
   }
   return a;
 }
-function label(d){ return d[1] ? `${d[0]}（${d[1]}）` : d[0]; }
-function norm(s){ return s.replace(/[\s・、,，。.]/g, "").toLowerCase(); }
+function label(d){ return d[0]; }
+function norm(s){ return s.replace(/[\s・、,，。.]/g, "").replace(/だ$/, "").toLowerCase(); }
 function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 
 function renderStart(){
   $("app").innerHTML = `
-    <h1>古語単語テスト 181〜210</h1>
+    <h1>古語単語テスト 181〜210（打ち込み）</h1>
     <p class="meta">全${DATA.length}問をランダムに出題（1ターン）。<br>
-    「意味→語」は選択肢から選択、「語→意味」は打ち込みで回答します。</p>
+    古語の現代語訳（意味）をひらがな・漢字で打ち込んで回答します。「だ」の有無、「・」や句読点は無視して判定します。</p>
     <div class="row"><button class="primary" onclick="start()">スタート</button></div>`;
 }
 
 function start(pool){
   const src = (pool && pool.length) ? pool : DATA.map((_, k) => k);
-  order = shuffle(src.slice()).map(idx => ({ idx, type: Math.random() < 0.5 ? "choice" : "typing" }));
+  order = shuffle(src.slice()).map(idx => ({ idx, type: "typing" }));
   i = 0;
   results = [];
   renderQ();
@@ -118,11 +117,11 @@ function renderQ(){
     });
     html += `</div><div class="fb" id="fb"></div>`;
   } else {
-    const sub = d[1] ? `<br><span style="font-size:18px;color:#666">（${esc(d[1])}）</span>` : "";
+    const sub = "";
     html += `<div>次の語の意味を入力してください</div>
       <div class="q">${esc(d[0])}${sub}</div>
       <input id="inp" placeholder="意味を入力" autocomplete="off" onkeydown="if(event.key==='Enter')submitType()">
-      <div class="row"><button class="primary" id="sub" onclick="submitType()">回答する</button></div>
+      <div class="row"><button class="primary" id="sub" onclick="submitType()">回答する</button><button id="skip" onclick="skip()">わからない</button></div>
       <div class="fb" id="fb"></div>`;
   }
   $("app").innerHTML = html;
@@ -159,9 +158,19 @@ function submitType(){
   const d = DATA[order[i].idx];
   const ok = norm(val) === norm(d[2]);
   inp.disabled = true;
-  $("sub").disabled = true;
+  $("sub").disabled = true; $("skip").disabled = true;
   record(ok, val);
   showFb(ok, `正解の意味：${d[2]}`);
+}
+
+function skip(){
+  const inp = $("inp");
+  if (!inp || inp.disabled) return;
+  const d = DATA[order[i].idx];
+  inp.disabled = true;
+  $("sub").disabled = true; $("skip").disabled = true;
+  record(false, inp.value.trim() || "（わからない）");
+  showFb(false, `正解の意味：${d[2]}`);
 }
 
 function next(){ i++; renderQ(); }
@@ -179,7 +188,7 @@ function renderResult(){
     wrong.forEach(r => {
       const d = DATA[r.idx];
       html += `<div class="wrongItem"><b>${esc(label(d))}</b> ＝ ${esc(d[2])}<br>
-        <span style="color:#777">${r.type === "choice" ? "選択" : "入力"}：あなたの回答「${esc(r.userAns)}」</span></div>`;
+        <span style="color:#777">あなたの回答「${esc(r.userAns)}」</span></div>`;
     });
   } else {
     html += `<p class="center">全問正解！</p>`;
@@ -195,5 +204,3 @@ renderStart();
 </script>
 </body>
 </html>
-
-</body></html>
