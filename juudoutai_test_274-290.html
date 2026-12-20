@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>受動態テスト 274〜290</title>
+<style>
+body{font-family:system-ui,"Hiragino Sans","Yu Gothic",sans-serif;background:#f6f3ea;color:#222;margin:0;padding:16px;display:flex;justify-content:center}
+.card{background:#fff;max-width:620px;width:100%;border-radius:14px;padding:24px;box-shadow:0 2px 12px rgba(0,0,0,.08);box-sizing:border-box}
+h1{font-size:20px;margin:0 0 12px}
+h2{font-size:17px;margin:20px 0 8px}
+.bar{height:8px;background:#eee;border-radius:4px;overflow:hidden;margin-bottom:8px}
+.bar div{height:100%;background:#7a5af8;transition:width .3s}
+.meta{font-size:13px;color:#777;margin-bottom:16px}
+.no{display:inline-block;background:#7a5af8;color:#fff;border-radius:6px;padding:2px 8px;font-size:13px;font-weight:700;margin-bottom:8px}
+.note{font-size:12px;color:#888;margin-left:6px}
+.ref{font-size:18px;line-height:1.6;color:#555;margin-bottom:6px}
+.jp{font-size:15px;color:#555;margin-bottom:6px}
+.sent{font-size:20px;line-height:2.4;margin:8px 0 16px;font-weight:600}
+.gap{display:inline-block;min-width:3em;border-bottom:2px solid #999;text-align:center;color:#999}
+.opts{display:grid;gap:10px}
+button{font:inherit;cursor:pointer;border:1px solid #ccc;background:#fff;border-radius:10px;padding:12px 14px;font-size:16px;text-align:left;color:#222}
+button:hover:not(:disabled){background:#f0ecff}
+button:disabled{cursor:default}
+button.primary{background:#7a5af8;color:#fff;border:none;text-align:center;font-weight:700}
+button.primary:hover:not(:disabled){background:#6a4ae8}
+.correct{background:#d6f5df!important;border-color:#2a9d4b!important}
+.wrong{background:#fde2e2!important;border-color:#d64545!important}
+input.blank{font:inherit;font-size:18px;padding:4px 8px;border:1px solid #ccc;border-radius:8px;text-align:center;box-sizing:border-box;width:5.5em;margin:0 2px}
+input.blank.wide{width:100%;text-align:left;margin:6px 0 0}
+input.blank.correct{background:#d6f5df;border-color:#2a9d4b}
+input.blank.wrong{background:#fde2e2;border-color:#d64545}
+.hint{font-size:14px;color:#777;margin:4px 0}
+.slot{display:inline-block;min-width:6em;border-bottom:2px solid #7a5af8;padding:0 6px;color:#7a5af8}
+.slot.correct{background:#d6f5df;border-color:#2a9d4b;color:#222}
+.slot.wrong{background:#fde2e2;border-color:#d64545;color:#222}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.chip{text-align:center;font-size:18px}
+.chip:disabled{opacity:.35}
+.fb{margin:16px 0;font-size:16px;line-height:1.7;min-height:24px}
+.exp{font-size:14px;color:#555;background:#faf8f2;border-radius:8px;padding:8px 10px;margin-top:8px;line-height:1.6}
+.row{display:flex;gap:10px;margin-top:12px}
+.row button{flex:1}
+.score{font-size:48px;font-weight:800;text-align:center;margin:12px 0}
+.wrongItem{border-top:1px solid #eee;padding:10px 0;font-size:15px;line-height:1.7}
+.center{text-align:center}
+</style>
+</head>
+<body>
+<div class="card" id="app"></div>
+<script>
+/* type: choice=4択 / fill=空所補充(空所ごとに入力) / order=並べ替え(語を順に入力) */
+const Q = [
+  {no:274,type:"choice",text:"That sketch was {} by Leonardo da Vinci.",
+   opts:["draw","drew","drawing","drawn"],ans:3,
+   exp:"受動態は be+過去分詞。draw の活用は draw-drew-drawn。"},
+  {no:275,type:"fill",ref:"a. They named the dog John.",text:"b. The dog {} {} {} by them.",
+   answers:["was","named","John"],note:"同意文完成",
+   exp:"S+V+O+C 型の受動態は S'+be+過去分詞+C+by+能動態の S。C(John)はそのままの位置。"},
+  {no:276,type:"choice",text:"She {} when she heard his story.",
+   opts:["is shocked","is shocking","shocked","was shocked"],ans:3,
+   exp:"shock「人にショックを与える」→ be shocked「ショックを受ける」。when 節が過去時制なので過去形。"},
+  {no:277,type:"choice",text:"Monkeys can often {} in the mountains.",
+   opts:["be seen","seeing","seen","be seeing"],ans:0,
+   exp:"助動詞を含む受動態は 助動詞+be+過去分詞。"},
+  {no:278,type:"choice",jp:"新大統領の選挙は、1年以内に行われるだろう。",
+   text:"The election for a new president will {} within a year.",
+   opts:["be held","be holding","have held","hold"],ans:0,
+   exp:"未来形の受動態は will be+過去分詞。"},
+  {no:279,type:"choice",text:"There are fifty computers in this room, and most of them {} now.",
+   opts:["have used","are used to","are being used","are using"],ans:2,
+   exp:"進行形の受動態は be being+過去分詞。"},
+  {no:280,type:"fill",ref:"a. They have long done away with this practice.",
+   text:"b. This practice has long {} {} away with.",answers:["been","done"],note:"同意文完成",
+   exp:"完了形の受動態は have[has/had] been+過去分詞。do away with「〜を廃止する」。"},
+  {no:281,type:"fill",ref:"a. Who discovered America?",text:"b. {} was America discovered {}?",
+   answers:["Who","by"],note:"同意文完成",
+   exp:"疑問詞が主語の場合、Who〜? は Who〜by?(= By whom〜?)の形にする。"},
+  {no:282,type:"fill",jp:"その件について、どうすべきだと思いますか。",
+   text:"What do you think should be {} about it?",answers:["done"],
+   exp:"should be done「なされるべきである」。do you think+V〜? の語順にも注意。"},
+  {no:283,type:"fill",ref:"a. They laughed at Mary.",text:"b. Mary {} {} {}.",
+   answers:["was","laughed","at"],note:"同意文完成",
+   exp:"動詞句の受動態では副詞や前置詞を落とさない。laugh at → be laughed at。"},
+  {no:284,type:"choice",text:"Yesterday I was {} in Japanese by a foreigner.",
+   opts:["spoken","being spoken","speaking to","spoken to"],ans:3,
+   exp:"speak to → be spoken to。前置詞 to を落とさないように注意。"},
+  {no:285,type:"order",jp:"事故は、しばしばちょっとした不注意によって起こる。",
+   text:"An accident {} a bit of carelessness.",words:["about","is","often","by","brought"],
+   hint:"語をタップして、正しい順に並べてください",
+   answers:["is often brought about by"],note:"整序",
+   exp:"bring about「〜を引き起こす」→ be brought about by「〜によって引き起こされる」。"},
+  {no:286,type:"fill",jp:"彼らは私の家族に私が戦争で死んだと伝えた。",
+   text:"They told my family I was killed {} the war.",answers:["in"],
+   exp:"be killed in「(事故・戦争などで)死ぬ」。"},
+  {no:287,type:"fill",ref:"a. They made me read a newspaper every day.",
+   text:"b. I {} {} {} read a newspaper every day.",answers:["was","made","to"],note:"同意文完成",
+   exp:"make+目的語+原形 の受動態は be made+to 不定詞の形。"},
+  {no:288,type:"fill",ref:"a. She saw him come.",text:"b. He was seen {} {} by her.",
+   answers:["to","come"],
+   exp:"see+目的語+原形 の受動態は be seen+to 不定詞の形。"},
+  {no:289,type:"fill",ref:"a. They say that he is ill in bed.",text:"b. It {} {} that he is ill in bed.",
+   answers:["is","said"],note:"同意文完成",
+   exp:"They say that+S+現在形 の受動態は It is said that+S+現在形 か S+be said to be。"},
+  {no:290,type:"fill",ref:"a. They say that he has made a fortune.",text:"b. {} is {} to have made a fortune.",
+   answers:["He","said"],note:"同意文完成",
+   exp:"「〜だったそうだ」は S+be said to have+過去分詞。make a fortune「一財産築く」。"}
+];
+
+let order = [], i = 0, results = [], done = false, picked = [];
+const $ = id => document.getElementById(id);
+
+function shuffle(a){
+  for (let k = a.length - 1; k > 0; k--){
+    const j = Math.floor(Math.random() * (k + 1));
+    [a[k], a[j]] = [a[j], a[k]];
+  }
+  return a;
+}
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function norm(s){ return s.toLowerCase().replace(/[.,!?]/g, " ").replace(/\s+/g, " ").trim(); }
+
+/* 空所を答えで埋めた文(太字) */
+function filled(q, answers){
+  let n = 0;
+  return esc(q.text).replace(/\{\}/g, () => "<b>" + esc(answers[n++]) + "</b>");
+}
+function correctAnswers(q){
+  return q.type === "choice" ? [q.opts[q.ans]] : q.answers;
+}
+
+function renderStart(){
+  $("app").innerHTML = `
+    <h1>受動態テスト 274〜290</h1>
+    <p class="meta">全${Q.length}問をランダムな順に出題（1ターン）。<br>
+    選択肢のある問題は選択肢から（整序は語をタップして並べる）、空所補充は英語を打ち込んで回答します。</p>
+    <div class="row"><button class="primary" onclick="start()">スタート</button></div>`;
+}
+
+function start(pool){
+  order = shuffle((pool && pool.length) ? pool.slice() : Q.map((_, k) => k));
+  i = 0; results = [];
+  renderQ();
+}
+
+function renderQ(){
+  if (i >= order.length){ renderResult(); return; }
+  done = false;
+  const q = Q[order[i]];
+  const pct = Math.round(i / order.length * 100);
+  const ok = results.filter(r => r.ok).length;
+  let html = `<h1>受動態テスト</h1>
+    <div class="bar"><div style="width:${pct}%"></div></div>
+    <div class="meta">${i + 1} / ${order.length} 問　正解 ${ok}</div>
+    <div><span class="no">No.${q.no}</span>${q.note ? `<span class="note">［${esc(q.note)}］</span>` : ""}</div>`;
+  if (q.jp) html += `<div class="jp">${esc(q.jp)}</div>`;
+  if (q.ref) html += `<div class="ref">${esc(q.ref)}</div>`;
+
+  if (q.type === "choice"){
+    html += `<div class="sent">${esc(q.text).replace("{}", '<span class="gap">（　）</span>')}</div><div class="opts">`;
+    q.opts.forEach((o, k) => {
+      html += `<button data-k="${k}" onclick="pick(this)">${"①②③④"[k]} ${esc(o)}</button>`;
+    });
+    html += `</div><div class="fb" id="fb"></div>`;
+  } else if (q.type === "order"){
+    picked = [];
+    html += `<div class="sent">${esc(q.text).replace("{}", '<span class="slot" id="slot"></span>')}</div>
+      <div class="hint">${esc(q.hint)}</div>
+      <div class="chips" id="chips">${q.words.map((w, k) => `<button class="chip" data-k="${k}" onclick="chip(this)">${esc(w)}</button>`).join("")}</div>
+      <div class="row"><button class="primary" id="sub" onclick="submitOrder()">回答する</button><button id="clr" onclick="clearOrder()">やり直す</button></div>
+      <div class="fb" id="fb"></div>`;
+  } else {
+    const wide = false;
+    let n = 0;
+    const sent = esc(q.text).replace(/\{\}/g, () => {
+      const w = wide ? "" : `style="width:${Math.max(4, q.answers[n].length + 2)}ch"`;
+      return `<input class="blank${wide ? " wide" : ""}" data-n="${n++}" ${w} autocomplete="off" autocapitalize="off" spellcheck="false">`;
+    });
+    html += `<div class="sent">${sent}</div>`;
+    if (q.hint) html += `<div class="hint">${esc(q.hint)}</div>`;
+    html += `<div class="row"><button class="primary" id="sub" onclick="submitFill()">回答する</button></div>
+      <div class="fb" id="fb"></div>`;
+  }
+  $("app").innerHTML = html;
+
+  const inputs = document.querySelectorAll("input.blank");
+  inputs.forEach((inp, k) => {
+    inp.addEventListener("keydown", e => {
+      if (e.key !== "Enter") return;
+      e.preventDefault();
+      if (k < inputs.length - 1) inputs[k + 1].focus(); else submitFill();
+    });
+  });
+  if (inputs[0]) inputs[0].focus();
+}
+
+function record(ok, userAns){ results.push({ idx: order[i], ok, userAns }); }
+
+function showFb(ok, q){
+  $("fb").innerHTML = `<b style="color:${ok ? "#2a9d4b" : "#d64545"}">${ok ? "正解！" : "不正解"}</b><br>
+    ${q.type === "choice" ? esc(q.text).replace("{}", "<b>" + esc(q.opts[q.ans]) + "</b>") : filled(q, q.answers)}
+    <div class="exp">${esc(q.exp)}</div>
+    <div class="row"><button class="primary" onclick="next()">次へ</button></div>`;
+}
+
+function pick(btn){
+  if (done) return; done = true;
+  const q = Q[order[i]];
+  const k = Number(btn.dataset.k);
+  const ok = k === q.ans;
+  document.querySelectorAll(".opts button").forEach(b => {
+    b.disabled = true;
+    if (Number(b.dataset.k) === q.ans) b.classList.add("correct");
+  });
+  if (!ok) btn.classList.add("wrong");
+  record(ok, "①②③④"[k] + " " + q.opts[k]);
+  showFb(ok, q);
+}
+
+function submitFill(){
+  if (done) return;
+  const q = Q[order[i]];
+  const inputs = [...document.querySelectorAll("input.blank")];
+  if (inputs.every(x => !x.value.trim())) return;
+  done = true;
+  let allOk = true;
+  inputs.forEach((inp, k) => {
+    const good = norm(inp.value) === norm(q.answers[k]);
+    if (!good) allOk = false;
+    inp.disabled = true;
+    inp.classList.add(good ? "correct" : "wrong");
+  });
+  $("sub").disabled = true;
+  record(allOk, inputs.map(x => x.value.trim() || "（空欄）").join(" / "));
+  showFb(allOk, q);
+}
+
+function updateSlot(){
+  const q = Q[order[i]];
+  $("slot").textContent = picked.map(k => q.words[k]).join(" ");
+}
+function chip(btn){
+  if (done) return;
+  picked.push(Number(btn.dataset.k));
+  btn.disabled = true;
+  updateSlot();
+}
+function clearOrder(){
+  if (done) return;
+  picked = [];
+  document.querySelectorAll("#chips .chip").forEach(b => b.disabled = false);
+  updateSlot();
+}
+function submitOrder(){
+  if (done || !picked.length) return;
+  done = true;
+  const q = Q[order[i]];
+  const user = picked.map(k => q.words[k]).join(" ");
+  const ok = norm(user) === norm(q.answers[0]);
+  document.querySelectorAll("#chips .chip").forEach(b => b.disabled = true);
+  $("slot").classList.add(ok ? "correct" : "wrong");
+  $("sub").disabled = true; $("clr").disabled = true;
+  record(ok, user);
+  showFb(ok, q);
+}
+
+function next(){ i++; renderQ(); }
+
+function renderResult(){
+  const n = results.length;
+  const c = results.filter(r => r.ok).length;
+  const p = n ? Math.round(c / n * 100) : 0;
+  const wrong = results.filter(r => !r.ok);
+  let html = `<h1>結果</h1>
+    <div class="score">${p}%</div>
+    <div class="meta center">${n}問中 ${c}問正解</div>`;
+  if (wrong.length){
+    html += `<h2>間違えた問題（${wrong.length}問）</h2>`;
+    wrong.sort((a, b) => Q[a.idx].no - Q[b.idx].no).forEach(r => {
+      const q = Q[r.idx];
+      const body = q.type === "choice"
+        ? esc(q.text).replace("{}", "<b>" + esc(q.opts[q.ans]) + "</b>")
+        : filled(q, q.answers);
+      html += `<div class="wrongItem"><span class="no">No.${q.no}</span><br>
+        ${q.ref ? esc(q.ref) + "<br>" : ""}${q.jp ? esc(q.jp) + "<br>" : ""}${body}<br>
+        <span style="color:#d64545">あなたの回答：${esc(r.userAns)}</span>
+        <div class="exp">${esc(q.exp)}</div></div>`;
+    });
+  } else {
+    html += `<p class="center">全問正解！</p>`;
+  }
+  html += `<div class="row"><button class="primary" onclick="start()">もう一度（全問シャッフル）</button></div>`;
+  if (wrong.length){
+    html += `<div class="row"><button onclick="start(${JSON.stringify(wrong.map(r => r.idx))})">間違えた問題だけ再挑戦</button></div>`;
+  }
+  $("app").innerHTML = html;
+}
+
+renderStart();
+</script>
+</body>
+</html>
