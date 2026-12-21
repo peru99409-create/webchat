@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>古語単語テスト 181〜210 打ち込み</title>
+<title>古語単語テスト 181〜210</title>
 <style>
 body{font-family:system-ui,"Hiragino Sans","Yu Gothic",sans-serif;background:#f6f3ea;color:#222;margin:0;padding:16px;display:flex;justify-content:center}
 .card{background:#fff;max-width:560px;width:100%;border-radius:14px;padding:24px;box-shadow:0 2px 12px rgba(0,0,0,.08);box-sizing:border-box}
@@ -66,7 +66,7 @@ const DATA = [
   ["おほけなし","","身の程知らずだ"]
 ];
 
-let order = [], i = 0, results = [];
+let order = [], i = 0, results = [], mode = "typing";
 const $ = id => document.getElementById(id);
 
 function shuffle(a){
@@ -82,15 +82,19 @@ function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt
 
 function renderStart(){
   $("app").innerHTML = `
-    <h1>古語単語テスト 181〜210（打ち込み）</h1>
+    <h1>古語単語テスト 181〜210</h1>
     <p class="meta">全${DATA.length}問をランダムに出題（1ターン）。<br>
-    古語の現代語訳（意味）をひらがな・漢字で打ち込んで回答します。「だ」の有無、「・」や句読点は無視して判定します。</p>
-    <div class="row"><button class="primary" onclick="start()">スタート</button></div>`;
+    古語の現代語訳（意味）を答えます。方式を選んでください。<br>
+    打ち込みは「だ」の有無、「・」や句読点を無視して判定します。</p>
+    <div class="row"><button class="primary" onclick="start(null,'choice')">選択肢で答える</button></div>
+    <div class="row"><button class="primary" onclick="start(null,'typing')">打ち込みで答える</button></div>
+    <div class="row"><button onclick="start(null,'mix')">ミックス（選択肢と打ち込み）</button></div>`;
 }
 
-function start(pool){
+function start(pool, m){
+  if (m) mode = m;
   const src = (pool && pool.length) ? pool : DATA.map((_, k) => k);
-  order = shuffle(src.slice()).map(idx => ({ idx, type: "typing" }));
+  order = shuffle(src.slice()).map(idx => ({ idx, type: mode === "mix" ? (Math.random() < 0.5 ? "choice" : "typing") : mode }));
   i = 0;
   results = [];
   renderQ();
@@ -109,11 +113,11 @@ function renderQ(){
   if (type === "choice"){
     const others = shuffle(DATA.map((_, k) => k).filter(k => k !== idx)).slice(0, 3);
     const opts = shuffle([idx, ...others]);
-    html += `<div>次の意味の語を選んでください</div>
-      <div class="q">${esc(d[2])}</div>
+    html += `<div>次の語の意味を選んでください</div>
+      <div class="q">${esc(d[0])}</div>
       <div class="opts">`;
     opts.forEach(k => {
-      html += `<button data-k="${k}" onclick="pick(this)">${esc(label(DATA[k]))}</button>`;
+      html += `<button data-k="${k}" onclick="pick(this)">${esc(DATA[k][2])}</button>`;
     });
     html += `</div><div class="fb" id="fb"></div>`;
   } else {
@@ -146,8 +150,8 @@ function pick(btn){
     if (Number(b.dataset.k) === idx) b.classList.add("correct");
   });
   if (!ok) btn.classList.add("wrong");
-  record(ok, label(DATA[k]));
-  showFb(ok, `正解：${label(DATA[idx])}`);
+  record(ok, DATA[k][2]);
+  showFb(ok, `正解の意味：${DATA[idx][2]}`);
 }
 
 function submitType(){
