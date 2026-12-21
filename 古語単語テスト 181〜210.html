@@ -28,6 +28,7 @@ input{width:100%;box-sizing:border-box;font:inherit;font-size:18px;padding:12px;
 .score{font-size:48px;font-weight:800;text-align:center;margin:12px 0}
 .wrongItem{border-top:1px solid #eee;padding:10px 0;font-size:15px;line-height:1.6}
 .center{text-align:center}
+.red{color:#d64545;font-weight:700}
 </style>
 </head>
 <body>
@@ -137,7 +138,7 @@ function record(ok, userAns){
 }
 
 function showFb(ok, text){
-  $("fb").innerHTML = `<b style="color:${ok ? "#2a9d4b" : "#d64545"}">${ok ? "正解！" : "不正解"}</b><br>${esc(text)}
+  $("fb").innerHTML = `<b style="color:${ok ? "#2a9d4b" : "#d64545"}">${ok ? "正解！" : "不正解"}</b><br>${text}
     <div class="row"><button class="primary" onclick="next()">次へ</button></div>`;
 }
 
@@ -151,7 +152,7 @@ function pick(btn){
   });
   if (!ok) btn.classList.add("wrong");
   record(ok, DATA[k][2]);
-  showFb(ok, `正解の意味：${DATA[idx][2]}`);
+  showFb(ok, `<b>${esc(DATA[idx][0])}</b> ＝ <span class="red">${esc(DATA[idx][2])}</span>`);
 }
 
 function submitType(){
@@ -164,7 +165,7 @@ function submitType(){
   inp.disabled = true;
   $("sub").disabled = true; $("skip").disabled = true;
   record(ok, val);
-  showFb(ok, `正解の意味：${d[2]}`);
+  showFb(ok, `<b>${esc(d[0])}</b> ＝ <span class="red">${esc(d[2])}</span>`);
 }
 
 function skip(){
@@ -174,7 +175,7 @@ function skip(){
   inp.disabled = true;
   $("sub").disabled = true; $("skip").disabled = true;
   record(false, inp.value.trim() || "（わからない）");
-  showFb(false, `正解の意味：${d[2]}`);
+  showFb(false, `<b>${esc(d[0])}</b> ＝ <span class="red">${esc(d[2])}</span>`);
 }
 
 function next(){ i++; renderQ(); }
@@ -191,7 +192,7 @@ function renderResult(){
     html += `<h2>間違えた問題（${wrong.length}問）</h2>`;
     wrong.forEach(r => {
       const d = DATA[r.idx];
-      html += `<div class="wrongItem"><b>${esc(label(d))}</b> ＝ ${esc(d[2])}<br>
+      html += `<div class="wrongItem"><b>${esc(label(d))}</b> ＝ <span class="red">${esc(d[2])}</span><br>
         <span style="color:#777">あなたの回答「${esc(r.userAns)}」</span></div>`;
     });
   } else {
